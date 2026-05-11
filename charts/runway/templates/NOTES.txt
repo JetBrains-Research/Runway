@@ -1,0 +1,24 @@
+Runway has been installed.
+
+Service name:
+  {{ include "runway.service.fullname" . }}
+
+{{- if .Values.ingress.enabled }}
+Ingress is enabled for:
+{{- range .Values.ingress.hosts }}
+  http{{ if $.Values.ingress.tls }}s{{ end }}://{{ .host }}
+{{- end }}
+{{- else }}
+Ingress is disabled. Port-forward the service for local access:
+  kubectl port-forward svc/{{ include "runway.service.fullname" . }} 8080:{{ .Values.service.port }} -n {{ .Release.Namespace }}
+{{- end }}
+
+NATS:
+{{- if .Values.nats.enabled }}
+  Bundled NATS is enabled at {{ include "runway.natsUrl" . }}.
+{{- else }}
+  External NATS is configured at {{ include "runway.natsUrl" . }}.
+{{- end }}
+
+Python worker replicas:
+  {{ .Values.workers.python.replicas }}
