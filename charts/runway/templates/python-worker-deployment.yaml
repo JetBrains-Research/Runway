@@ -1,0 +1,126 @@
+{{- if .Values.workers.python.enabled -}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "runway.pythonWorker.fullname" . }}
+  labels:
+    {{- include "runway.labels" . | nindent 4 }}
+    app.kubernetes.io/component: python-worker
+spec:
+  replicas: {{ .Values.workers.python.replicas }}
+  selector:
+    matchLabels:
+      {{- include "runway.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: python-worker
+  template:
+    metadata:
+      labels:
+        {{- include "runway.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: python-worker
+        {{- with .Values.workers.python.podLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      {{- with .Values.workers.python.podAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.workers.python.runtimeClassName }}
+      runtimeClassName: {{ . | quote }}
+      {{- end }}
+      {{- with .Values.workers.python.podSecurityContext }}
+      securityContext:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      initContainers:
+        - name: wait-for-service
+          image: {{ include "runway.startupWait.image" . | quote }}
+          imagePullPolicy: {{ .Values.startup.waitImage.pullPolicy }}
+          command:
+            - sh
+            - -ec
+            - |
+              until wget -q -O- http://{{ include "runway.service.fullname" . }}:{{ .Values.service.port }}/actuator/health/readiness; do
+                echo "Waiting for Runway service readiness..."
+                sleep 2
+              done
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            runAsUser: 1000
+            capabilities:
+              drop:
+                - ALL
+      containers:
+        - name: python-worker
+          image: {{ include "runway.pythonWorker.image" . | quote }}
+          imagePullPolicy: {{ .Values.workers.python.image.pullPolicy }}
+          {{- with .Values.workers.python.securityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          ports:
+            - name: health
+              containerPort: {{ .Values.workers.python.port }}
+              protocol: TCP
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          env:
+            - name: UV_CACHE_DIR
+              value: /tmp/.uv-cache
+            - name: LOG_LEVEL
+              value: {{ .Values.workers.python.logLevel | quote }}
+            - name: NATS_URL
+              value: {{ include "runway.natsUrl" . | quote }}
+            - name: NATS_STREAM
+              value: {{ .Values.queue.stream | quote }}
+            - name: NATS_SUBJECT
+              value: {{ .Values.queue.subject | quote }}
+            - name: NATS_DURABLE
+              value: {{ .Values.workers.python.nats.durable | quote }}
+            - name: NATS_ACK_WAIT
+              value: {{ .Values.workers.python.nats.ackWait | quote }}
+            - name: NATS_MAX_DELIVER
+              value: {{ .Values.workers.python.nats.maxDeliver | quote }}
+            - name: NATS_BATCH_SIZE
+              value: {{ .Values.workers.python.nats.batchSize | quote }}
+            {{- with .Values.workers.python.extraEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: health
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: health
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          {{- with .Values.workers.python.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+      volumes:
+        - name: tmp
+          emptyDir: {}
+      {{- with .Values.workers.python.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.workers.python.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.workers.python.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+{{- end }}

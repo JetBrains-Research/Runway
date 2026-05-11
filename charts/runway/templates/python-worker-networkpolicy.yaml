@@ -1,0 +1,60 @@
+{{- $policy := .Values.workers.python.networkPolicy -}}
+{{- $hasDns := $policy.egress.allowDns -}}
+{{- $hasBundledNats := and .Values.nats.enabled $policy.egress.allowBundledNats -}}
+{{- $hasExtraEgress := $policy.egress.extraRules -}}
+{{- if and .Values.workers.python.enabled $policy.enabled -}}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "runway.pythonWorker.fullname" . }}
+  labels:
+    {{- include "runway.labels" . | nindent 4 }}
+    app.kubernetes.io/component: python-worker
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "runway.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: python-worker
+  policyTypes:
+    - Ingress
+    - Egress
+  {{- if $policy.ingress.allowHealthChecksFromPods }}
+  ingress:
+    - from:
+        - podSelector: {}
+      ports:
+        - protocol: TCP
+          port: {{ .Values.workers.python.port }}
+  {{- else }}
+  ingress: []
+  {{- end }}
+  {{- if or $hasDns $hasBundledNats $hasExtraEgress }}
+  egress:
+    {{- if $hasDns }}
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    {{- end }}
+    {{- if $hasBundledNats }}
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: nats
+              app.kubernetes.io/instance: {{ .Release.Name }}
+      ports:
+        - protocol: TCP
+          port: {{ .Values.nats.servicePort }}
+    {{- end }}
+    {{- with $policy.egress.extraRules }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+  {{- else }}
+  egress: []
+  {{- end }}
+{{- end }}

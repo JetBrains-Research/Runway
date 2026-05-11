@@ -1,0 +1,16 @@
+.git
+.gitignore
+.venv
+.idea
+.vscode
+__pycache__
+*.py[cod]
+.pytest_cache
+.coverage
+htmlcov
+*.log
+.pre-commit-config.yaml
+tests/
+CLAUDE.md
+README.md
+LICENSE

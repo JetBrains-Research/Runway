@@ -1,0 +1,176 @@
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+startup:
+  waitImage:
+    repository: busybox
+    tag: "1.36"
+    pullPolicy: IfNotPresent
+
+queue:
+  stream: execution_requests
+  subject: execution.requests
+
+service:
+  replicas: 1
+  image:
+    repository: ghcr.io/jetbrains-research/runway-service
+    tag: ""
+    pullPolicy: IfNotPresent
+  port: 8080
+  logLevel: INFO
+  timeoutSeconds: 15
+  nats:
+    createStream: true
+    dlqMaxBytes: "5368709120"
+  annotations:
+    prometheus.io/scrape: "true"
+    prometheus.io/port: "8080"
+    prometheus.io/path: "/actuator/prometheus"
+  podLabels: {}
+  podAnnotations: {}
+  podSecurityContext:
+    runAsNonRoot: true
+    runAsUser: 1000
+    runAsGroup: 1000
+    fsGroup: 1000
+  securityContext:
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop:
+        - ALL
+  extraEnv: []
+  resources:
+    requests:
+      memory: "512Mi"
+      cpu: "250m"
+    limits:
+      memory: "1Gi"
+      cpu: "1"
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+
+workers:
+  python:
+    enabled: true
+    replicas: 1
+    image:
+      repository: ghcr.io/jetbrains-research/runway-python-worker
+      tag: ""
+      pullPolicy: IfNotPresent
+    port: 8000
+    logLevel: INFO
+    runtimeClassName: ""
+    nats:
+      durable: execution-workers
+      ackWait: 10
+      maxDeliver: "3"
+      batchSize: "1"
+    podLabels: {}
+    podAnnotations: {}
+    podSecurityContext:
+      runAsNonRoot: true
+      runAsUser: 1000
+      runAsGroup: 1000
+      fsGroup: 1000
+    securityContext:
+      runAsNonRoot: true
+      runAsUser: 1000
+      allowPrivilegeEscalation: false
+      readOnlyRootFilesystem: true
+      capabilities:
+        drop:
+          - ALL
+      seccompProfile:
+        type: RuntimeDefault
+    extraEnv: []
+    networkPolicy:
+      enabled: true
+      ingress:
+        allowHealthChecksFromPods: true
+      egress:
+        allowDns: true
+        allowBundledNats: true
+        extraRules: []
+        # Example for allowing an external HTTPS package mirror:
+        # extraRules:
+        #   - to:
+        #       - ipBlock:
+        #           cidr: 203.0.113.10/32
+        #     ports:
+        #       - protocol: TCP
+        #         port: 443
+    resources:
+      requests:
+        memory: "512Mi"
+        cpu: "500m"
+      limits:
+        memory: "1Gi"
+        cpu: "2"
+    nodeSelector: {}
+    tolerations: []
+    affinity: {}
+
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  hosts:
+    - host: runway.example.com
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+
+nats:
+  enabled: true
+  serviceName: ""
+  servicePort: 4222
+  external:
+    url: ""
+  config:
+    cluster:
+      enabled: false
+    monitor:
+      enabled: true
+    jetstream:
+      enabled: true
+      memoryStore:
+        enabled: true
+        maxSize: 1Gi
+      fileStore:
+        pvc:
+          enabled: true
+          size: 10Gi
+  container:
+    image:
+      pullPolicy: IfNotPresent
+    patch:
+      - op: add
+        path: /securityContext
+        value:
+          allowPrivilegeEscalation: false
+          runAsNonRoot: true
+          runAsUser: 1000
+  reloader:
+    patch:
+      - op: add
+        path: /securityContext
+        value:
+          allowPrivilegeEscalation: false
+          runAsNonRoot: true
+          runAsUser: 1000
+  podTemplate:
+    patch:
+      - op: add
+        path: /spec/securityContext
+        value:
+          fsGroup: 1000
+          runAsNonRoot: true
+          runAsUser: 1000
+  promExporter:
+    enabled: false
+  natsBox:
+    enabled: false

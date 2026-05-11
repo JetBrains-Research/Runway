@@ -1,0 +1,33 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: runway-service
+  codec:
+    max-in-memory-size: 10MB
+
+service:
+  timeout: ${SERVICE_TIMEOUT:15}
+  nats:
+    url: ${NATS_URL:nats://localhost:4222}
+    stream: ${NATS_STREAM:execution_requests}
+    subject: ${NATS_SUBJECT:execution.requests}
+    create-stream: ${NATS_CREATE_STREAM:true}
+    dlq-max-bytes: ${NATS_DLQ_MAX_BYTES:5368709120}
+
+logging:
+  level:
+    com.jetbrains.research: ${LOG_LEVEL:DEBUG}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: when_authorized
+  metrics:
+    tags:
+      application: ${spring.application.name}

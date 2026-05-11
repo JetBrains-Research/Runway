@@ -1,0 +1,70 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: runway-loadtest
+  labels:
+    app: runway-loadtest
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 3600
+  template:
+    metadata:
+      labels:
+        app: runway-loadtest
+    spec:
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+      containers:
+        - name: k6
+          image: runway-loadtest:latest
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            runAsUser: 1000
+            capabilities:
+              drop:
+                - ALL
+          env:
+            - name: BASE_URL
+              value: "http://runway-service:8080"
+            - name: LOAD_TEST_STAGES
+              valueFrom:
+                configMapKeyRef:
+                  name: k6-loadtest-config
+                  key: stages
+            - name: BATCH_SIZE
+              valueFrom:
+                configMapKeyRef:
+                  name: k6-loadtest-config
+                  key: batchSize
+            - name: START_RATE
+              valueFrom:
+                configMapKeyRef:
+                  name: k6-loadtest-config
+                  key: startRate
+            - name: PRE_ALLOCATED_VUS
+              valueFrom:
+                configMapKeyRef:
+                  name: k6-loadtest-config
+                  key: preAllocatedVUs
+            - name: MAX_VUS
+              valueFrom:
+                configMapKeyRef:
+                  name: k6-loadtest-config
+                  key: maxVUs
+            - name: ERROR_THRESHOLD
+              valueFrom:
+                configMapKeyRef:
+                  name: k6-loadtest-config
+                  key: errorThreshold
+          resources:
+            requests:
+              cpu: "500m"
+              memory: "512Mi"
+            limits:
+              cpu: "1"
+              memory: "1Gi"
