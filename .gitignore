@@ -1,0 +1,42 @@
+# IDE and editor files
+.idea/
+.vscode/
+*.iws
+*.iml
+*.ipr
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Gradle and JVM build output
+.gradle/
+.kotlin/
+build/
+out/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+.venv/
+venv/
+env/
+ENV/
+dist/
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+.uv/
+
+# Helm
+charts/**/charts/*.tgz
+charts/**/*.tgz
+
+# Logs
+*.log

@@ -37,7 +37,7 @@ If no reply arrives within `SERVICE_TIMEOUT` seconds, the request is written to 
 
 **DLQ:** A separate JetStream stream (`<stream>_dlq`) backed by persistent file storage. Failed and timed-out requests can be inspected and removed via the DLQ endpoints.
 
-**Workers:** Workers (companion repository) consume from the JetStream stream and reply to the inbox in each message.
+**Workers:** Workers, including the Python worker in `../python-worker`, consume from the JetStream stream and reply to the inbox in each message.
 The service is worker-agnostic — it forwards `executionType` as-is, and workers implement the distinction between `"safe"` and `"unsafe"` execution environments.
 
 ## Prerequisites

@@ -1,4 +1,4 @@
-# Runway Worker
+# Runway Python Worker
 
 A worker service that executes Python code snippets on behalf of a frontend gateway. Jobs arrive over [NATS JetStream](https://docs.nats.io/nats-concepts/jetstream);
 results are published back to a reply subject and the message is ACKed. Multiple workers can run in parallel against the same consumer group to scale throughput.
@@ -105,7 +105,7 @@ nats pub execution.requests \
 Build:
 
 ```bash
-docker build -t python-executor-worker .
+docker build -t runway-python-worker .
 ```
 
 Run (pointing at a local NATS server):
@@ -114,10 +114,10 @@ Run (pointing at a local NATS server):
 docker run \
   -e NATS_URL=nats://host.docker.internal:4222 \
   -p 8000:8000 \
-  python-executor-worker
+  runway-python-worker
 ```
 
-The published image is available at `ghcr.io/<owner>/python-executor-worker` (where `<owner>` is the GitHub organization or user hosting this repository).
+The published image is available at `ghcr.io/<owner>/runway-python-worker` (where `<owner>` is the GitHub organization or user hosting this repository).
 
 ## Configuration
 

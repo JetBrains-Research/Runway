@@ -2,11 +2,16 @@ import asyncio
 import contextlib
 import io
 import os
-import resource
 import signal
 import sys
 import traceback
 from concurrent.futures import ProcessPoolExecutor
+from types import ModuleType
+
+try:
+    import resource
+except ModuleNotFoundError:
+    resource: ModuleType | None = None
 
 from executor.models import ExecuteSnippetRequest, ExecuteSnippetResponse, SnippetExecResult
 
@@ -15,6 +20,7 @@ EXEC_MEMORY_LIMIT_MB = int(os.getenv("EXEC_MEMORY_LIMIT_MB", "768"))
 
 process_pool = ProcessPoolExecutor()
 _SUPPORTS_SIGALRM = hasattr(signal, "SIGALRM") and hasattr(signal, "setitimer")
+_SUPPORTS_RESOURCE_LIMITS = resource is not None and os.name != "nt"
 
 
 @contextlib.contextmanager
@@ -99,7 +105,7 @@ def run_snippet_exec(code: str, timeout: float | None = None, stdin: str | None 
 
 def _set_memory_limit():
     """preexec_fn: cap virtual memory in the child process before the snippet runs."""
-    if EXEC_MEMORY_LIMIT_MB <= 0:
+    if EXEC_MEMORY_LIMIT_MB <= 0 or not _SUPPORTS_RESOURCE_LIMITS:
         return
     try:
         _, hard = resource.getrlimit(resource.RLIMIT_AS)
@@ -114,6 +120,10 @@ def _set_memory_limit():
 async def execute_snippet(request: ExecuteSnippetRequest) -> ExecuteSnippetResponse:
     """Runs snippet in an isolated subprocess; returns exit code 124 on timeout."""
     try:
+        process_options = {}
+        if _SUPPORTS_RESOURCE_LIMITS:
+            process_options["preexec_fn"] = _set_memory_limit
+
         proc = await asyncio.create_subprocess_exec(
             sys.executable,
             "-u",
@@ -122,7 +132,7 @@ async def execute_snippet(request: ExecuteSnippetRequest) -> ExecuteSnippetRespo
             stdin=asyncio.subprocess.PIPE,
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.PIPE,
-            preexec_fn=_set_memory_limit,
+            **process_options,
         )
 
         input_bytes = request.stdin.encode() if request.stdin else b""

@@ -1,7 +1,7 @@
 [project]
-name = "pythonexecutor"
+name = "runway-python-worker"
 version = "0.1.0"
-description = "Runway Worker — consumes Python code execution jobs from NATS JetStream and returns results"
+description = "Runway Python Worker — consumes Python code execution jobs from NATS JetStream and returns results"
 readme = "README.md"
 license = { text = "MIT" }
 authors = [
