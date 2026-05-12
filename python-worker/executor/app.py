@@ -21,7 +21,7 @@ async def lifespan(_: FastAPI):
         shutdown_process_pool()
 
 
-app = FastAPI(title="Runway Worker", lifespan=lifespan)
+app = FastAPI(title="Runway Python Worker", lifespan=lifespan)
 
 
 @app.get("/health")
