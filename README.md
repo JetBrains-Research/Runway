@@ -250,6 +250,10 @@ Runway executes user-provided code. Treat workers as untrusted-workload infrastr
 - [charts/runway/README.md](charts/runway/README.md): Helm installation and chart configuration
 - [service/loadtest/README.md](service/loadtest/README.md): k6 load testing
 - [examples/README.md](examples/README.md): example requests, deployments, and integrations
+- [CONTRIBUTING.md](CONTRIBUTING.md): contribution workflow and local checks
+- [CONTRIBUTORS.md](CONTRIBUTORS.md): contributors
+- [SECURITY.md](SECURITY.md): security reporting policy
+- [docs/release.md](docs/release.md): release and versioning process
 
 ## License
 
