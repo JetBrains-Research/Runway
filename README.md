@@ -191,28 +191,6 @@ curl -s -X POST http://localhost:8080/api/v1/execute \
   -d '{"snippet": "print(\"hello from Kubernetes\")", "timeoutMs": 5000, "executionType": "safe"}'
 ```
 
-To use an external NATS instance, disable bundled NATS and provide the NATS URL:
-
-```bash
-helm upgrade --install runway charts/runway \
-  --namespace runway \
-  --create-namespace \
-  --set nats.enabled=false \
-  --set nats.external.url=nats://nats.example.com:4222
-```
-
-To use custom images, override the image repositories and tags:
-
-```bash
-helm upgrade --install runway charts/runway \
-  --namespace runway \
-  --create-namespace \
-  --set service.image.repository=example.com/runway-service \
-  --set service.image.tag=local \
-  --set workers.python.image.repository=example.com/runway-python-worker \
-  --set workers.python.image.tag=local
-```
-
 Remove the test deployment when you are done:
 
 ```bash
@@ -220,7 +198,7 @@ helm uninstall runway --namespace runway
 kubectl delete namespace runway
 ```
 
-See [charts/runway/README.md](charts/runway/README.md) and [charts/runway/values.yaml](charts/runway/values.yaml) for chart configuration, ingress, scaling, external NATS, and worker sandboxing options.
+See [charts/runway/README.md](charts/runway/README.md) and [charts/runway/values.yaml](charts/runway/values.yaml) for chart configuration, image overrides, ingress, scaling, external NATS, and worker sandboxing options.
 
 ## API
 
@@ -264,11 +242,14 @@ See [service/README.md](service/README.md) for the complete HTTP API, service co
 
 Runway executes user-provided code. Treat workers as untrusted-workload infrastructure and run them with appropriate isolation for your environment. The Helm chart supports setting a worker `runtimeClassName`, for example to use a sandboxing runtime such as gVisor when it is available in the cluster.
 
-## Component documentation
+## More documentation
 
+- [docs/README.md](docs/README.md): documentation index
 - [service/README.md](service/README.md): service architecture, configuration, HTTP API, tests, and Docker usage
 - [python-worker/README.md](python-worker/README.md): worker architecture, execution modes, NATS protocol, tests, and Docker usage
 - [charts/runway/README.md](charts/runway/README.md): Helm installation and chart configuration
+- [service/loadtest/README.md](service/loadtest/README.md): k6 load testing
+- [examples/README.md](examples/README.md): example requests, deployments, and integrations
 
 ## License
 

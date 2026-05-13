@@ -3,6 +3,8 @@
 A Spring Boot WebFlux **gateway** for distributed Python code execution. It accepts REST requests, publishes execution tasks to [NATS JetStream](https://docs.nats.io/nats-concepts/jetstream),
 and returns results from worker processes. The service does not execute Python itself — it is the frontend that handles HTTP, routing, timeouts, and observability.
 
+For an end-to-end Runway setup, start with the repository [README](../README.md).
+
 ## Contents
 
 - [Architecture](#architecture)

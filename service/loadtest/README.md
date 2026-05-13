@@ -4,17 +4,19 @@
 
 This load test uses k6 to exercise the `/api/v1/execute` and `/api/v1/execute/batch` endpoints with Python code snippets from a JSONL dataset file.
 
+For Runway installation and local setup, start with the repository [README](../../README.md).
+
 The Kubernetes manifests are layered with Kustomize:
 
-- `k8s/base` is the public base layer. It has no namespace, private registry, image pull secret, or cluster-specific service DNS.
-- Environment-specific settings live in overlays under `k8s/overlays`.
+- `service/loadtest/k8s/base` is the public base layer. It has no namespace, private registry, image pull secret, or cluster-specific service DNS.
+- Environment-specific settings live in overlays under `service/loadtest/k8s/overlays`.
 - Users can add their own overlay to set the image, namespace, target URL, resource limits, and load profile.
 
 ## Snippet Dataset
 
-The load test ships with a small sample dataset (`src/test/resources/sample_snippets.json`) containing a few simple Python exercises. This is intentionally minimal — suitable for verifying the setup works end-to-end, but not representative of realistic workloads.
+The load test ships with a small sample dataset (`service/src/test/resources/sample_snippets.json`) containing a few simple Python exercises. This is intentionally minimal — suitable for verifying the setup works end-to-end, but not representative of realistic workloads.
 
-**To use your own dataset**, replace `src/test/resources/sample_snippets.json` with a JSONL file (one JSON object per line) where each entry has at least:
+**To use your own dataset**, replace `service/src/test/resources/sample_snippets.json` with a JSONL file (one JSON object per line) where each entry has at least:
 
 ```json
 {"task_id": 1, "code": "def add(a, b):\n    return a + b\n", "test_list": ["assert add(2, 3) == 5"]}
@@ -29,16 +31,22 @@ The k6 script concatenates `code` and `test_list` entries into a single snippet 
 
 - `k6-script.js` — main k6 test script.
 - `Dockerfile` — bundles k6 with the snippet dataset.
-- `k8s/base/configmap.yaml` — default public load profile.
-- `k8s/base/job.yaml` — default public Kubernetes Job.
-- `k8s/overlays/` — environment-specific Kustomize overlays (add your own here).
+- `service/loadtest/k8s/base/configmap.yaml` — default public load profile.
+- `service/loadtest/k8s/base/job.yaml` — default public Kubernetes Job.
+- `service/loadtest/k8s/overlays/` — environment-specific Kustomize overlays (add your own here).
 
 ## Building the Image
 
-Build from the repository root:
+Build from the `service/` directory:
 
 ```bash
 docker build -f loadtest/Dockerfile -t runway-loadtest:local .
+```
+
+Or build from the monorepo root:
+
+```bash
+docker build -f service/loadtest/Dockerfile -t runway-loadtest:local service
 ```
 
 If you run the job in a remote Kubernetes cluster, tag and push the image to a registry that the cluster can pull from, then override it in a Kustomize overlay.
@@ -55,18 +63,18 @@ For Linux hosts, use a reachable service URL such as `http://localhost:8080` wit
 
 ## Running in Kubernetes
 
-The base layer expects the execution service to be reachable at `http://python-executor-service:8080` in the same namespace.
+The base layer expects the execution service to be reachable at `http://runway-service:8080` in the same namespace.
 
 ```bash
-kubectl apply -k loadtest/k8s/base
+kubectl apply -k service/loadtest/k8s/base
 kubectl wait --for=condition=complete job/runway-loadtest --timeout=30m
 kubectl logs job/runway-loadtest
-kubectl delete -k loadtest/k8s/base
+kubectl delete -k service/loadtest/k8s/base
 ```
 
 ## Creating an Overlay
 
-Create `loadtest/k8s/overlays/<environment>/kustomization.yaml`:
+Create `service/loadtest/k8s/overlays/<environment>/kustomization.yaml`:
 
 ```yaml
 apiVersion: kustomize.config.k8s.io/v1beta1
@@ -126,7 +134,7 @@ spec:
 Run the overlay:
 
 ```bash
-kubectl apply -k loadtest/k8s/overlays/<environment>
+kubectl apply -k service/loadtest/k8s/overlays/<environment>
 ```
 
 ## Load Pattern
