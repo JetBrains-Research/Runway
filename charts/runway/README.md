@@ -8,6 +8,8 @@ This chart installs Runway with:
 
 By default, the chart deploys one service replica and one Python worker replica. Adjust the replica values to scale each component.
 
+For an end-to-end local minikube walkthrough, see the repository [Kubernetes setup guide](../../README.md#deploy-to-kubernetes).
+
 ## Install With Bundled NATS
 
 ```shell

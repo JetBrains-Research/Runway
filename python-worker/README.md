@@ -3,6 +3,8 @@
 A worker service that executes Python code snippets on behalf of a frontend gateway. Jobs arrive over [NATS JetStream](https://docs.nats.io/nats-concepts/jetstream);
 results are published back to a reply subject and the message is ACKed. Multiple workers can run in parallel against the same consumer group to scale throughput.
 
+For an end-to-end Runway setup, start with the repository [README](../README.md).
+
 ## Contents
 
 - [Architecture](#architecture)
