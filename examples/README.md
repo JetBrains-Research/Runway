@@ -16,4 +16,3 @@ requests/       HTTP request examples
 kubernetes/     Deployment values and cluster-specific examples
 integrations/   Client and service integration examples
 ```
-

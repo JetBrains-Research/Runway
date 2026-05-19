@@ -11,8 +11,8 @@ import org.mockito.kotlin.anyOrNull
 import org.mockito.kotlin.whenever
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.autoconfigure.web.reactive.WebFluxTest
-import org.springframework.test.context.bean.override.mockito.MockitoBean
 import org.springframework.http.MediaType
+import org.springframework.test.context.bean.override.mockito.MockitoBean
 import org.springframework.test.web.reactive.server.WebTestClient
 
 @WebFluxTest(controllers = [ExecutionController::class])
@@ -42,8 +42,10 @@ class ExecutionControllerTest {
             .expectStatus()
             .isOk
             .expectBody()
-            .jsonPath("$.exitCode").isEqualTo(0)
-            .jsonPath("$.stdout").isEqualTo("hello")
+            .jsonPath("$.exitCode")
+            .isEqualTo(0)
+            .jsonPath("$.stdout")
+            .isEqualTo("hello")
     }
 
     @Test
@@ -57,7 +59,8 @@ class ExecutionControllerTest {
             .expectStatus()
             .isBadRequest
             .expectBody()
-            .jsonPath("$.status").isEqualTo(400)
+            .jsonPath("$.status")
+            .isEqualTo(400)
     }
 
     @Test
@@ -88,12 +91,12 @@ class ExecutionControllerTest {
             .contentType(MediaType.APPLICATION_JSON)
             .bodyValue(
                 """{"requests": [{"snippet": "print(1)"}, {"snippet": "print(2)"}], "batchTimeoutMs": 30000}""",
-            )
-            .exchange()
+            ).exchange()
             .expectStatus()
             .isOk
             .expectBody()
-            .jsonPath("$.responses.length()").isEqualTo(2)
+            .jsonPath("$.responses.length()")
+            .isEqualTo(2)
     }
 
     @Test
@@ -112,8 +115,10 @@ class ExecutionControllerTest {
             .expectStatus()
             .isBadRequest
             .expectBody()
-            .jsonPath("$.error").isEqualTo("Bad Request")
-            .jsonPath("$.message").isEqualTo("Batch requests list cannot be empty")
+            .jsonPath("$.error")
+            .isEqualTo("Bad Request")
+            .jsonPath("$.message")
+            .isEqualTo("Batch requests list cannot be empty")
     }
 
     @Test
@@ -125,7 +130,9 @@ class ExecutionControllerTest {
             .expectStatus()
             .isNotFound
             .expectBody()
-            .jsonPath("$.error").isEqualTo("Not Found")
-            .jsonPath("$.status").isEqualTo(404)
+            .jsonPath("$.error")
+            .isEqualTo("Not Found")
+            .jsonPath("$.status")
+            .isEqualTo(404)
     }
 }

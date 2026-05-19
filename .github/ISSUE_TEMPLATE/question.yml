@@ -1,0 +1,35 @@
+name: Question
+description: Ask a best-effort support question.
+title: "[Question]: "
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Support is best effort. Please do not include secrets, tokens, or private infrastructure details.
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - service
+        - python-worker
+        - charts/runway
+        - docs
+        - examples
+        - other
+    validations:
+      required: true
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: Include versions, commands, chart values, or logs if relevant and safe to share.
+    validations:
+      required: false
