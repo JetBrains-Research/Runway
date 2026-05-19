@@ -40,9 +40,12 @@ class DlqControllerTest {
             .expectStatus()
             .isOk
             .expectBody()
-            .jsonPath("$.length()").isEqualTo(2)
-            .jsonPath("$[0].jobId").isEqualTo("job1")
-            .jsonPath("$[1].jobId").isEqualTo("job2")
+            .jsonPath("$.length()")
+            .isEqualTo(2)
+            .jsonPath("$[0].jobId")
+            .isEqualTo("job1")
+            .jsonPath("$[1].jobId")
+            .isEqualTo("job2")
     }
 
     @Test

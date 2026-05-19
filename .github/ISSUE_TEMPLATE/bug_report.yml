@@ -1,0 +1,67 @@
+name: Bug report
+description: Report a reproducible problem in Runway.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a problem. Please do not include secrets, tokens, or private infrastructure details.
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - service
+        - python-worker
+        - charts/runway
+        - docs
+        - examples
+        - other
+    validations:
+      required: true
+  - type: textarea
+    id: current
+    attributes:
+      label: What happened?
+      description: Describe the observed behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Include commands, request bodies, chart values, or a minimal example.
+      placeholder: |
+        1. ...
+        2. ...
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Include versions and deployment details that are safe to share.
+      placeholder: |
+        Runway version/commit:
+        JDK:
+        Python:
+        uv:
+        Kubernetes/Helm:
+        NATS:
+    validations:
+      required: false
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or output
+      render: text
+    validations:
+      required: false
