@@ -110,4 +110,4 @@ jobs:
         uses: actions/checkout@v6
 
       - name: Run Docker smoke test
-        run: python3 .github/scripts/docker_smoke.py
+        run: python3 smoke-test/docker_smoke.py
