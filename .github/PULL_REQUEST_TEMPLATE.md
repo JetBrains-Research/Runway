@@ -14,7 +14,6 @@ Resolves: JBRes-<!-- Add the ticket number here, or remove this line. -->
 - [ ] Python worker checks run, or not applicable.
 - [ ] Helm chart checks run, or not applicable.
 - [ ] Documentation updated, or not applicable.
-- [ ] No secrets, private hosts, private registries, or internal-only paths were added.
 
 ## Notes
 
