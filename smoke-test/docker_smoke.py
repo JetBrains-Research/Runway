@@ -2,8 +2,8 @@ import argparse
 import json
 import subprocess
 import sys
-import textwrap
 from collections.abc import Iterable
+from pathlib import Path
 
 
 DEFAULT_NETWORK = "runway-smoke"
@@ -14,20 +14,17 @@ DEFAULT_SERVICE_IMAGE = "runway-service:smoke"
 DEFAULT_WORKER_IMAGE = "runway-python-worker:smoke"
 DEFAULT_NATS_IMAGE = "nats:2-alpine"
 
+PROBES_DIR = Path(__file__).parent / "probes"
 
-def run(args: Iterable[str], *, input_text: str | None = None, check: bool = True) -> subprocess.CompletedProcess[str]:
+
+def run(args: Iterable[str], *, check: bool = True) -> subprocess.CompletedProcess[str]:
     command = [*args]
     print(f"+ {' '.join(command)}", flush=True)
-    return subprocess.run(
-        command,
-        check=check,
-        input=input_text,
-        text=True,
-    )
+    return subprocess.run(command, check=check, text=True)
 
 
-def docker(*args: str, input_text: str | None = None, check: bool = True) -> subprocess.CompletedProcess[str]:
-    return run(("docker", *args), input_text=input_text, check=check)
+def docker(*args: str, check: bool = True) -> subprocess.CompletedProcess[str]:
+    return run(("docker", *args), check=check)
 
 
 def docker_output(*args: str) -> list[str]:
@@ -58,18 +55,22 @@ def remove_network(name: str) -> None:
         docker("network", "rm", name)
 
 
-def run_probe(network: str, worker_image: str, code: str) -> None:
+def run_probe(network: str, worker_image: str, script: Path, env: dict[str, str] | None = None) -> None:
+    env_args: list[str] = []
+    for key, value in (env or {}).items():
+        env_args += ["-e", f"{key}={value}"]
     docker(
         "run",
         "--rm",
-        "-i",
         "--network",
         network,
         "--entrypoint",
         "python",
+        "-v",
+        f"{script.resolve()}:/probe.py:ro",
+        *env_args,
         worker_image,
-        "-",
-        input_text=textwrap.dedent(code),
+        "/probe.py",
     )
 
 
@@ -77,25 +78,8 @@ def wait_for_nats(network: str, worker_image: str, nats_container: str) -> None:
     run_probe(
         network,
         worker_image,
-        f"""
-        import socket
-        import sys
-        import time
-
-        deadline = time.time() + 30
-        last_error = None
-
-        while time.time() < deadline:
-            try:
-                with socket.create_connection(("{nats_container}", 4222), timeout=2):
-                    print("NATS is reachable")
-                    sys.exit(0)
-            except OSError as exc:
-                last_error = exc
-                time.sleep(1)
-
-        raise SystemExit(f"NATS did not become reachable: {{last_error}}")
-        """,
+        PROBES_DIR / "wait_for_nats.py",
+        {"NATS_CONTAINER": nats_container},
     )
 
 
@@ -103,30 +87,8 @@ def wait_for_service(network: str, worker_image: str, service_container: str) ->
     run_probe(
         network,
         worker_image,
-        f"""
-        import json
-        import sys
-        import time
-        import urllib.error
-        import urllib.request
-
-        deadline = time.time() + 60
-        last_error = None
-
-        while time.time() < deadline:
-            try:
-                with urllib.request.urlopen("http://{service_container}:8080/actuator/health", timeout=2) as response:
-                    payload = json.loads(response.read().decode("utf-8"))
-                    if response.status == 200 and payload.get("status") == "UP":
-                        print("Service is healthy")
-                        sys.exit(0)
-                    last_error = f"unexpected health payload: {{payload}}"
-            except (OSError, urllib.error.URLError, json.JSONDecodeError) as exc:
-                last_error = exc
-            time.sleep(2)
-
-        raise SystemExit(f"Service did not become healthy: {{last_error}}")
-        """,
+        PROBES_DIR / "wait_for_service.py",
+        {"SERVICE_CONTAINER": service_container},
     )
 
 
@@ -139,61 +101,16 @@ def run_smoke_assertions(network: str, worker_image: str, service_container: str
         },
     )
     expected_stdout = "hello from Runway\n"
-
     run_probe(
         network,
         worker_image,
-        f"""
-        import json
-        import sys
-        import time
-        import urllib.error
-        import urllib.request
-
-        def wait_for_worker_health() -> None:
-            deadline = time.time() + 60
-            last_error = None
-
-            while time.time() < deadline:
-                try:
-                    with urllib.request.urlopen("http://{worker_container}:8000/health", timeout=2) as response:
-                        payload = json.loads(response.read().decode("utf-8"))
-                        if response.status == 200 and payload == {{"status": "healthy"}}:
-                            print("Worker is healthy")
-                            return
-                        last_error = f"unexpected health payload: {{payload}}"
-                except (OSError, urllib.error.URLError, json.JSONDecodeError) as exc:
-                    last_error = exc
-                time.sleep(2)
-
-            raise SystemExit(f"Worker did not become healthy: {{last_error}}")
-
-        def execute_hello_world() -> None:
-            body = {request_body!r}.encode("utf-8")
-            request = urllib.request.Request(
-                "http://{service_container}:8080/api/v1/execute",
-                data=body,
-                headers={{"Content-Type": "application/json"}},
-                method="POST",
-            )
-            with urllib.request.urlopen(request, timeout=20) as response:
-                payload = json.loads(response.read().decode("utf-8"))
-
-            print(json.dumps(payload, indent=2))
-
-            if response.status != 200:
-                raise SystemExit(f"Unexpected execution status: {{response.status}}")
-            if payload.get("exitCode") != 0:
-                raise SystemExit(f"Unexpected execution response: {{payload}}")
-            if payload.get("stdout") != {expected_stdout!r}:
-                raise SystemExit(f"Unexpected stdout: {{payload}}")
-            if payload.get("stderr") not in ("", None):
-                raise SystemExit(f"Unexpected stderr: {{payload}}")
-
-        wait_for_worker_health()
-        execute_hello_world()
-        print("Docker smoke test passed")
-        """,
+        PROBES_DIR / "smoke_assertions.py",
+        {
+            "SERVICE_CONTAINER": service_container,
+            "WORKER_CONTAINER": worker_container,
+            "REQUEST_BODY": request_body,
+            "EXPECTED_STDOUT": expected_stdout,
+        },
     )
 
 
