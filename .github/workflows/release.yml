@@ -3,7 +3,7 @@ name: Release
 on:
   push:
     tags:
-      - 'v*'
+      - 'v*.*.*'
 
 permissions:
   contents: read
@@ -23,13 +23,18 @@ jobs:
       - name: Extract version
         id: version
         run: echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@v3
       - uses: docker/build-push-action@v6
         with:
           context: service
           push: true
+          platforms: linux/amd64,linux/arm64
           tags: |
             ghcr.io/jetbrains-research/runway-service:${{ steps.version.outputs.version }}
             ghcr.io/jetbrains-research/runway-service:sha-${{ github.sha }}
+            ghcr.io/jetbrains-research/runway-service:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
 
   publish-python-worker:
     name: Publish Python Worker Image
@@ -44,10 +49,15 @@ jobs:
       - name: Extract version
         id: version
         run: echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@v3
       - uses: docker/build-push-action@v6
         with:
           context: python-worker
           push: true
+          platforms: linux/amd64,linux/arm64
           tags: |
             ghcr.io/jetbrains-research/runway-python-worker:${{ steps.version.outputs.version }}
             ghcr.io/jetbrains-research/runway-python-worker:sha-${{ github.sha }}
+            ghcr.io/jetbrains-research/runway-python-worker:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
