@@ -11,7 +11,7 @@ requires-python = ">=3.12"
 keywords = ["python", "executor", "nats", "jetstream", "code-execution"]
 dependencies = [
     "fastapi>=0.136.1",
-    "uvicorn[standard]>=0.32.1",
+    "uvicorn[standard]>=0.47.0",
     "pydantic>=2.13.4",
     "nats-py>=2.9.0",
 ]
