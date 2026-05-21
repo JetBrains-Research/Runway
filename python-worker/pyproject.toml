@@ -12,7 +12,7 @@ keywords = ["python", "executor", "nats", "jetstream", "code-execution"]
 dependencies = [
     "fastapi>=0.115.5",
     "uvicorn[standard]>=0.32.1",
-    "pydantic>=2.10.3",
+    "pydantic>=2.13.4",
     "nats-py>=2.9.0",
 ]
 
