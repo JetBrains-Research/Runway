@@ -48,9 +48,6 @@ jobs:
       - name: Build service jar
         run: ./gradlew --no-daemon bootJar
 
-      - name: Build service image
-        run: docker build -t runway-service:${{ github.sha }} .
-
   python-worker:
     name: Python Worker CI
     runs-on: ubuntu-latest
@@ -83,9 +80,6 @@ jobs:
       - name: Run worker tests
         run: uv run pytest
 
-      - name: Build worker image
-        run: docker build -t runway-python-worker:${{ github.sha }} .
-
   helm-chart:
     name: Helm Chart CI
     runs-on: ubuntu-latest
@@ -107,3 +101,13 @@ jobs:
 
       - name: Render chart
         run: helm template runway charts/runway
+
+  docker-smoke:
+    name: Docker Smoke Test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Run Docker smoke test
+        run: python3 smoke-test/docker_smoke.py
