@@ -27,10 +27,11 @@ The version should be kept in sync across:
 3. Run the service, Python worker, and Helm chart checks from
    [CONTRIBUTING.md](../CONTRIBUTING.md).
 4. Update `charts/runway/Chart.yaml`.
-5. Build and publish public service and Python worker images to GHCR.
-6. Create a signed Git tag named `vX.Y.Z`.
-7. Create a GitHub release with upgrade notes and image tags.
-8. Verify the README and Helm installation instructions against the published
+5. Create a signed Git tag named `vX.Y.Z` and push it — the Release workflow automatically
+   builds and publishes both images to GHCR. Verify the workflow run in the
+   [Actions tab](../../actions/workflows/release.yml).
+6. Create a GitHub release with upgrade notes and image tags.
+7. Verify the README and Helm installation instructions against the published
    artifacts.
 
 Publishing workflows should not run on untrusted pull requests and should use
