@@ -12,6 +12,14 @@ For an end-to-end local minikube walkthrough, see the repository [Kubernetes set
 
 ## Install With Bundled NATS
 
+Add the NATS Helm repository (required for the bundled NATS dependency):
+
+```shell
+helm repo add nats https://nats-io.github.io/k8s/helm/charts/
+```
+
+Build chart dependencies and install:
+
 ```shell
 helm dependency build charts/runway
 helm upgrade --install runway charts/runway \
@@ -142,6 +150,7 @@ The Python worker NetworkPolicy is enabled by default. It allows:
 
 - health checks from pods in the same namespace
 - DNS
+- egress to the Runway service (required by the init container that waits for service readiness)
 - bundled NATS when `nats.enabled=true`
 
 For external NATS or controlled package mirrors, add egress rules:

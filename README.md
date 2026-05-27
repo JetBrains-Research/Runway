@@ -14,9 +14,47 @@ docs/             Project documentation
 examples/         Example requests, deployments, and integrations
 ```
 
+## API
+
+The main execution endpoint is:
+
+```text
+POST /api/v1/execute
+```
+
+Example request:
+
+```json
+{
+  "snippet": "print('Hello, World!')",
+  "timeoutMs": 5000,
+  "stdin": null,
+  "executionType": "safe"
+}
+```
+
+Example response:
+
+```json
+{
+  "exitCode": 0,
+  "stdout": "Hello, World!\n",
+  "stderr": "",
+  "executionTimeMs": null
+}
+```
+
+Batch execution is available at:
+
+```text
+POST /api/v1/execute/batch
+```
+
+See [service/README.md](service/README.md) for the complete HTTP API, service configuration, metrics, and dead letter queue behavior.
+
 ## Architecture
 
-Runway separates the public API from code execution. Clients talk to the service over HTTP. The service publishes execution jobs to NATS JetStream, waits for a worker response on a per-request reply subject, and returns the result to the client.
+Runway separates the public API from code execution. Clients talk to the service over HTTP. The service publishes execution jobs to [NATS JetStream](https://docs.nats.io/nats-concepts/jetstream) — a lightweight, high-performance messaging system with persistent streams — waits for a worker response on a per-request reply subject, and returns the result to the client. NATS JetStream is used as the execution queue: it decouples the HTTP service from workers, provides at-least-once delivery, and allows workers to be scaled independently.
 
 ```text
 Client
@@ -47,7 +85,7 @@ For Kubernetes deployment:
 - Helm 3
 - Container images for the service and Python worker, either the defaults from the chart values or your own image repositories and tags
 
-Runway uses NATS JetStream as its execution queue. The service creates the required stream by default when it starts.
+Runway uses [NATS JetStream](https://docs.nats.io/nats-concepts/jetstream) as its execution queue (see [Architecture](#architecture) for details). The service creates the required stream by default when it starts.
 
 The commands below use Bash-style syntax. On Windows, use Git Bash or WSL, or adapt shell-specific details such as `./gradlew` and JSON quoting for PowerShell.
 
@@ -139,9 +177,10 @@ docker network rm runway
 
 The Helm chart in [charts/runway](charts/runway) deploys the service, the Python worker, and, by default, a bundled NATS instance with JetStream enabled.
 
-Build chart dependencies:
+Add the NATS Helm repository and build chart dependencies:
 
 ```bash
+helm repo add nats https://nats-io.github.io/k8s/helm/charts/
 helm dependency build charts/runway
 ```
 
@@ -199,44 +238,6 @@ kubectl delete namespace runway
 ```
 
 See [charts/runway/README.md](charts/runway/README.md) and [charts/runway/values.yaml](charts/runway/values.yaml) for chart configuration, image overrides, ingress, scaling, external NATS, and worker sandboxing options.
-
-## API
-
-The main execution endpoint is:
-
-```text
-POST /api/v1/execute
-```
-
-Example request:
-
-```json
-{
-  "snippet": "print('Hello, World!')",
-  "timeoutMs": 5000,
-  "stdin": null,
-  "executionType": "safe"
-}
-```
-
-Example response:
-
-```json
-{
-  "exitCode": 0,
-  "stdout": "Hello, World!\n",
-  "stderr": "",
-  "executionTimeMs": null
-}
-```
-
-Batch execution is available at:
-
-```text
-POST /api/v1/execute/batch
-```
-
-See [service/README.md](service/README.md) for the complete HTTP API, service configuration, metrics, and dead letter queue behavior.
 
 ## Security note
 
