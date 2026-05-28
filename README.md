@@ -177,17 +177,10 @@ docker network rm runway
 
 The Helm chart in [charts/runway](charts/runway) deploys the service, the Python worker, and, by default, a bundled NATS instance with JetStream enabled.
 
-Add the NATS Helm repository and build chart dependencies:
+Install with the default values:
 
 ```bash
-helm repo add nats https://nats-io.github.io/k8s/helm/charts/
-helm dependency build charts/runway
-```
-
-If you are using published images or images available from your cluster, install with the default values:
-
-```bash
-helm upgrade --install runway charts/runway \
+helm upgrade --install runway oci://ghcr.io/jetbrains-research/runway \
   --namespace runway \
   --create-namespace
 ```
