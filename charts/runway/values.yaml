@@ -93,6 +93,7 @@ workers:
       egress:
         allowDns: true
         allowBundledNats: true
+        allowService: true
         extraRules: []
         # Example for allowing an external HTTPS package mirror:
         # extraRules:
