@@ -16,6 +16,10 @@ The Kubernetes manifests are layered with Kustomize:
 
 The load test ships with a small sample dataset (`service/src/test/resources/sample_snippets.json`) containing a few simple Python exercises. This is intentionally minimal — suitable for verifying the setup works end-to-end, but not representative of realistic workloads.
 
+The sample dataset is derived from the [Muennighoff/mbpp](https://huggingface.co/datasets/Muennighoff/mbpp) dataset, which is a cleaned version of the original [Google Research MBPP benchmark](https://github.com/google-research/google-research/tree/master/mbpp). It is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). If you redistribute or adapt this data, please credit the original authors:
+
+> Austin, J., Odena, A., Nye, M., Bosma, M., Michalewski, H., Dohan, D., Jiang, E., Cai, C. J., Terry, M., Le, Q., & Sutton, C. (2021). *Program Synthesis with Large Language Models*. arXiv:2108.07732.
+
 **To use your own dataset**, replace `service/src/test/resources/sample_snippets.json` with a JSONL file (one JSON object per line) where each entry has at least:
 
 ```json
