@@ -13,7 +13,7 @@ dependencies = [
     "fastapi>=0.136.3",
     "uvicorn[standard]>=0.47.0",
     "pydantic>=2.13.4",
-    "nats-py>=2.9.0",
+    "nats-py>=2.14.0",
 ]
 
 [dependency-groups]
