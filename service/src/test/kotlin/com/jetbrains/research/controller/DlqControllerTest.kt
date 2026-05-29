@@ -10,7 +10,7 @@ import org.mockito.kotlin.any
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.boot.test.autoconfigure.web.reactive.WebFluxTest
+import org.springframework.boot.webflux.test.autoconfigure.WebFluxTest
 import org.springframework.test.context.bean.override.mockito.MockitoBean
 import org.springframework.test.web.reactive.server.WebTestClient
 
@@ -40,9 +40,12 @@ class DlqControllerTest {
             .expectStatus()
             .isOk
             .expectBody()
-            .jsonPath("$.length()").isEqualTo(2)
-            .jsonPath("$[0].jobId").isEqualTo("job1")
-            .jsonPath("$[1].jobId").isEqualTo("job2")
+            .jsonPath("$.length()")
+            .isEqualTo(2)
+            .jsonPath("$[0].jobId")
+            .isEqualTo("job1")
+            .jsonPath("$[1].jobId")
+            .isEqualTo("job2")
     }
 
     @Test

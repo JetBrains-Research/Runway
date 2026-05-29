@@ -13,6 +13,17 @@ For an end-to-end local minikube walkthrough, see the repository [Kubernetes set
 ## Install With Bundled NATS
 
 ```shell
+helm upgrade --install runway oci://ghcr.io/jetbrains-research/runway \
+  --namespace runway \
+  --create-namespace
+```
+
+When installing from the OCI registry, chart dependencies (including NATS) are bundled in the package — no extra setup is needed.
+
+To install from a local checkout instead, add the NATS Helm repository and build dependencies first:
+
+```shell
+helm repo add nats https://nats-io.github.io/k8s/helm/charts/
 helm dependency build charts/runway
 helm upgrade --install runway charts/runway \
   --namespace runway \
@@ -39,7 +50,7 @@ service:
 Disable bundled NATS and provide the external URL:
 
 ```shell
-helm upgrade --install runway charts/runway \
+helm upgrade --install runway oci://ghcr.io/jetbrains-research/runway \
   --namespace runway \
   --create-namespace \
   --set nats.enabled=false \
@@ -142,6 +153,7 @@ The Python worker NetworkPolicy is enabled by default. It allows:
 
 - health checks from pods in the same namespace
 - DNS
+- egress to the Runway service (required by the init container that waits for service readiness)
 - bundled NATS when `nats.enabled=true`
 
 For external NATS or controlled package mirrors, add egress rules:

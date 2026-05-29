@@ -1,4 +1,4 @@
-FROM gradle:8.14.0-jdk21 AS build
+FROM gradle:9.5.1-jdk21 AS build
 WORKDIR /app
 
 COPY build.gradle.kts settings.gradle.kts gradle.properties ./
@@ -10,7 +10,7 @@ COPY src ./src
 
 RUN gradle bootJar --no-daemon
 
-FROM eclipse-temurin:21-jre
+FROM eclipse-temurin:25-jre
 WORKDIR /app
 
 RUN groupadd -r appuser && useradd -r -g appuser appuser

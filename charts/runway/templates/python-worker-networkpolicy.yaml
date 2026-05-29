@@ -1,6 +1,7 @@
 {{- $policy := .Values.workers.python.networkPolicy -}}
 {{- $hasDns := $policy.egress.allowDns -}}
 {{- $hasBundledNats := and .Values.nats.enabled $policy.egress.allowBundledNats -}}
+{{- $hasService := $policy.egress.allowService -}}
 {{- $hasExtraEgress := $policy.egress.extraRules -}}
 {{- if and .Values.workers.python.enabled $policy.enabled -}}
 apiVersion: networking.k8s.io/v1
@@ -28,7 +29,7 @@ spec:
   {{- else }}
   ingress: []
   {{- end }}
-  {{- if or $hasDns $hasBundledNats $hasExtraEgress }}
+  {{- if or $hasDns $hasBundledNats $hasService $hasExtraEgress }}
   egress:
     {{- if $hasDns }}
     - to:
@@ -50,6 +51,16 @@ spec:
       ports:
         - protocol: TCP
           port: {{ .Values.nats.servicePort }}
+    {{- end }}
+    {{- if $hasService }}
+    - to:
+        - podSelector:
+            matchLabels:
+              {{- include "runway.selectorLabels" . | nindent 14 }}
+              app.kubernetes.io/component: service
+      ports:
+        - protocol: TCP
+          port: {{ .Values.service.port }}
     {{- end }}
     {{- with $policy.egress.extraRules }}
     {{- toYaml . | nindent 4 }}
