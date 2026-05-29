@@ -1,6 +1,5 @@
 package com.jetbrains.research.service
 
-import com.fasterxml.jackson.databind.ObjectMapper
 import com.jetbrains.research.config.ExecutionProperties
 import com.jetbrains.research.config.ExecutionQueueMetrics
 import com.jetbrains.research.model.DlqEntry
@@ -27,6 +26,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
+import tools.jackson.databind.ObjectMapper
 import java.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 
