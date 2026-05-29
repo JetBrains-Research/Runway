@@ -1,5 +1,7 @@
 # Runway
 
+[![JetBrains Research](https://jb.gg/badges/research-plastic.svg)](https://github.com/JetBrains#jetbrains-on-github)
+
 Runway is an open-source service for executing code through a queue-backed service and worker architecture. It is designed for multilingual execution through language-specific workers; the current implementation includes a Python worker.
 
 The repository contains the HTTP service, the Python worker, and the Helm chart used to deploy them together.
