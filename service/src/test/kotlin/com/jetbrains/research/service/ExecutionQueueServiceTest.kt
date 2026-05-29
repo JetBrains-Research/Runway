@@ -1,7 +1,5 @@
 package com.jetbrains.research.service
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
 import com.jetbrains.research.config.ExecutionProperties
 import com.jetbrains.research.config.ExecutionQueueMetrics
 import com.jetbrains.research.model.DlqEntry
@@ -31,6 +29,8 @@ import org.mockito.kotlin.never
 import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.module.kotlin.jacksonObjectMapper
 import java.util.concurrent.CompletableFuture
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
