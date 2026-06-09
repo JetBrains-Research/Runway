@@ -86,7 +86,7 @@ The chart uses a small init container image to wait for bundled NATS and the ser
 startup:
   waitImage:
     repository: busybox
-    tag: "1.36"
+    tag: "1.38"
     pullPolicy: IfNotPresent
 ```
 
